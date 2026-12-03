@@ -37,7 +37,7 @@ def selected_feature_columns():
     return cols
 
 
-def engineer_features(df):
+def engineer_features(df, *, model=None):
     df = df.copy()
     # Orbit catalog exports use component names; the training rows use indices.
     for prefix in ("X0", "Xf"):
@@ -45,16 +45,28 @@ def engineer_features(df):
             source, target = f"{prefix}_{component}", f"{prefix}_{i}"
             if target not in df and source in df:
                 df[target] = df[source]
+    if model is None:
+        degrees = config.PHASE_IN_DEGREES
+        encode = config.FEATURE_GROUPS.get("phases", False) and config.PHASE_ENCODING == "sin_cos"
+        phase_cols = config.FEATURES["phases"] if encode else []
+    else:
+        degrees = model.get("phase_in_degrees", config.PHASE_IN_DEGREES)
+        phase_cols = sorted({name[:-4] for name in model["feature_columns"]
+                             if name.endswith(("_sin", "_cos"))})
+
     for phase in ("initial_phase", "final_phase"):
-        if phase not in df and phase + "_deg" in df:
-            df[phase] = df[phase + "_deg"]
-    if config.FEATURE_GROUPS.get("phases", False) and config.PHASE_ENCODING == "sin_cos":
-        for col in config.FEATURES["phases"]:
-            if col not in df:
-                raise KeyError(f"Missing phase column required for encoding: {col}")
-            angle = np.deg2rad(df[col]) if config.PHASE_IN_DEGREES else df[col]
-            df[f"{col}_sin"] = np.sin(angle)
-            df[f"{col}_cos"] = np.cos(angle)
+        source = phase + "_deg"
+        if phase not in df and source in df:
+            df[phase] = df[source] if degrees else np.deg2rad(df[source])
+
+    for col in phase_cols:
+        sine, cosine = f"{col}_sin", f"{col}_cos"
+        if model is not None and all(k in df for k in (sine, cosine) if k in model["feature_columns"]):
+            continue
+        if col not in df:
+            raise KeyError(f"Missing phase column required for encoding: {col}")
+        angle = np.deg2rad(df[col]) if degrees else df[col]
+        df[sine], df[cosine] = np.sin(angle), np.cos(angle)
     return df
 
 

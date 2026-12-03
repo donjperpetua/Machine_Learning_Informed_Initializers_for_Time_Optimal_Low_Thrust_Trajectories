@@ -5,6 +5,27 @@ Machine Learning pipeline developed by Donald Perpetua to predict initial costat
 Familiar orbit pair (12 → 24). On the 225 held-out phase pairs, 16-draw conditional diffusion (CDM) achieved the highest coverage at 212/225 (94.2%), followed by eight-draw CDM (89.3%), linearization (88.4%), continuation (86.7%), and the MLP (70.2%). On the full 625-pair grid, 16-draw CDM took 18 min 2 s, compared with 32.8 s for linearization.
 Unseen neighboring departure orbits. The MLP successfully initialized all 40 continuation chains. MLP-started continuation verified 316/400 transfers (79.0%) in 46.4 s, compared with 210/400 (52.5%) in 28.5 s for standalone continuation. That yielded 106 additional verified transfers in 17.9 additional seconds. Diffusion-started continuation with retries achieved the highest coverage (94%) at a higher computational cost.
 NRHO-to-NRHO transfer (50 → 50). Both the MLP and CDM produced initial guesses that led to verified transfers, even though orbit 50 had 3.66 times the vertical amplitude of training departure orbit 12. This demonstrates that both learned initializers generalized to this orbit pair.
+## 1. First-time setup
+
+Install Python 3.11. Open PowerShell in the project folder containing
+`requirements.txt`, `run_orbit_pair.py`, `src`, `models`, and `data`, then run:
+
+~~~powershell
+py -3.11 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+~~~
+
+If the Windows `py` launcher is unavailable, use the path to your Python 3.11
+executable for the first command. The commands below use the environment's
+interpreter directly. The repository includes the orbit catalogs, transfer
+archives, training CSV, and trained MLP and diffusion models.
+
+To try both supplied models before training anything, run:
+
+~~~powershell
+.\.venv\Scripts\python.exe run_orbit_pair.py
+~~~
+
 ## Tune the MLP on validation data
 
 From the project root, run:
@@ -72,10 +93,6 @@ The default example plots southern L1 halo orbit 12 and southern L2 halo orbit 1
 
 This selects L2 orbit 25, departs L1 orbit 12 at 29°, and checks the first five arrival phases (0°, 7.2°, 14.4°, 21.6°, 28.8°). Use `--limit 50` to check every phase or `--help` to list options. Every run gets a new folder.
 
-### First-time setup
-
-On a new machine, create the interpreter from the project root with `py -3.11 -m venv .venv`, then run `.\.venv\Scripts\python.exe -m pip install -r requirements.txt`. The trained MLP, orbit catalogs, original transfer archives, and training CSV are included. The runner locates them relative to the project folder.
-
 ## Source folders
 
 - `src/dynamics/` contains rotating-frame dynamics, orbit catalog access, propagation, and orbit plots.
@@ -83,18 +100,6 @@ On a new machine, create the interpreter from the project root with `py -3.11 -m
 - `src/machine_learning/` contains dataset assembly, MLP and diffusion training, and prediction.
 
 See [the orbital workflow guide](src/README.md) for runnable examples.
-
-## 1. Setup
-
-```bash
-python -m venv .venv
-# Windows:
-.venv\Scripts\activate
-pip install -r requirements.txt
-```
-
-Put the source dataset at `data/raw/all_transfers_combined.csv`, or change `DATA_PATH`
-in `config.py`.
 
 ## 2. Configure features
 
@@ -111,40 +116,52 @@ FEATURE_GROUPS = {
 
 Remove individual features with `EXCLUDE_FEATURES`, or edit the lists in `FEATURES`.
 For phases, choose `PHASE_ENCODING = "sin_cos"` or `"raw"`.
-The scripts derive the feature columns from the configuration and save those exact
-columns in the model artifact. Prediction uses the artifact's feature list, so it
-must match the trained model even if config.py is subsequently changed.
+Training saves the feature list and phase-angle units in the model checkpoint. Prediction uses that checkpoint to prepare inputs, including phase features, even if the training configuration changes.
 
 Training targets are configurable in `TARGET_COLUMNS`. Verification requires predictions for all seven costates and `time_of_flight`.
 
 ## 3. Run
 
-From the project root:
+From the project root, train the MLP directly on the bundled
+`data/raw/all_transfers_combined.csv`. To use another training CSV, set `DATA_PATH`
+in `config.py`.
 
-```bash
-python src/machine_learning/prepare_dataset.py
-python src/machine_learning/train_mlp.py
-```
+~~~powershell
+.\.venv\Scripts\python.exe src/machine_learning/train_mlp.py
+~~~
 
-Training writes:
-- `models/mlp_costates_tof.joblib`” model, scalers, feature and target metadata
-- `models/metrics.csv` â€” validation/test MAE, RMSE and R2 by target
-- `data/predictions/test_predictions.csv`” held-out test predictions and transfer IDs/states
-- `data/processed/split_indices.csv`” reproducible train/validation/test row indices
+With the default configuration, training writes to the following paths. Rerunning
+training replaces the files at these paths, including the checkpoint used by the
+orbit-pair runner. For a separate experiment, change the output paths in
+`config.py` first.
 
-For new transfer boundary conditions, make a candidate CSV with the raw columns needed by the configured model (phase columns if phase encoding is active, selected orbit parameters, states, engine parameters), then run:
+| Output | Contents |
+| --- | --- |
+| `models/mlp_costates_tof_16features_states.joblib` | Model, scalers, and feature and target metadata |
+| `models/metrics_16features_states.csv` | Validation and test MAE, RMSE, and R² by target |
+| `data/predictions/test_predictions_16features_states.csv` | Held-out predictions with transfer identifiers and boundary states |
+| `data/processed/split_indices_16features_states.csv` | Train, validation, and test row indices |
 
-```bash
-python src/machine_learning/predict_transfers.py path/to/candidate_transfers.csv
-```
+To generate predictions for the 50 bundled candidate transfers, run:
+
+~~~powershell
+.\.venv\Scripts\python.exe src/machine_learning/predict_transfers.py data/raw/features_50phase_EML1S_12_EML2S_1_IP000.csv
+~~~
+
+This writes `data/predictions/candidate_predictions.csv`. For your own transfers,
+supply a CSV with the inputs required by your checkpoint. For a phase-based
+model, provide the saved sine/cosine features or the raw phase angles in the
+model's training units (degrees for the bundled models). The generator's
+`initial_phase_deg` and `final_phase_deg` columns are also accepted. Include the
+boundary states and engine settings described below to verify the predictions.
 
 ## 4. Verify predictions in Python
 
 Run a three-row smoke test from the project root with the included SciPy shooting solver.
 
-```bash
-python src/model_validation/ml_output_validation.py --limit 3
-```
+~~~powershell
+.\.venv\Scripts\python.exe src/model_validation/ml_output_validation.py --limit 3
+~~~
 
 By default the verifier reads the prediction CSV configured in `config.py`. To verify
 the candidate transfers from step 3, add `--input data/predictions/candidate_predictions.csv`.

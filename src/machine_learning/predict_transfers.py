@@ -18,7 +18,7 @@ def main():
     args = parser.parse_args()
 
     artifacts = joblib.load(args.model)
-    df = engineer_features(pd.read_csv(args.input_csv))
+    df = engineer_features(pd.read_csv(args.input_csv), model=artifacts)
     features, targets = artifacts["feature_columns"], artifacts["target_columns"]
     missing = [c for c in features if c not in df]
     if missing:
