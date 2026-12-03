@@ -1,0 +1,21 @@
+{
+  "cases": 32,
+  "selection_seed": 42,
+  "seeds": [
+    73,
+    74,
+    75
+  ],
+  "budgets": [
+    1,
+    2,
+    4,
+    8,
+    16
+  ],
+  "workers": 8,
+  "checkpoint_sha256": "1b155ba34e48fdcd635e283303d32a915735ea00df684040131bb207f88a6b5f",
+  "partition": "validation",
+  "shooting_tolerance": 1e-06,
+  "max_evaluations": 10000
+}

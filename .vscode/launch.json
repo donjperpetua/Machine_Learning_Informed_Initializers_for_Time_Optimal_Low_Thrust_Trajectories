@@ -1,0 +1,71 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Run orbit pair (MLP + diffusion)",
+      "type": "debugpy",
+      "request": "launch",
+      "python": "${workspaceFolder}/.venv/Scripts/python.exe",
+      "program": "${workspaceFolder}/run_orbit_pair.py",
+      "cwd": "${workspaceFolder}",
+      "console": "integratedTerminal",
+      "args": [
+        "--open-results"
+      ]
+    },
+    {
+      "name": "Validate diffusion draws (32 validation transfers)",
+      "type": "debugpy",
+      "request": "launch",
+      "python": "${workspaceFolder}/.venv/Scripts/python.exe",
+      "program": "${workspaceFolder}/src/model_validation/individual_draws.py",
+      "cwd": "${workspaceFolder}",
+      "console": "integratedTerminal",
+      "args": []
+    },
+    {
+      "name": "Sweep MLP hyperparameters (validation)",
+      "type": "debugpy",
+      "request": "launch",
+      "python": "${workspaceFolder}/.venv/Scripts/python.exe",
+      "program": "${workspaceFolder}/src/model_validation/mlp_grid.py",
+      "cwd": "${workspaceFolder}",
+      "console": "integratedTerminal",
+      "args": [
+        "--cases",
+        "128",
+        "--workers",
+        "8"
+      ]
+    },
+    {
+      "name": "Compare four methods on an orbit pair",
+      "type": "debugpy",
+      "request": "launch",
+      "python": "${workspaceFolder}/.venv/Scripts/python.exe",
+      "program": "${workspaceFolder}/src/model_validation/compare_orbit_pair.py",
+      "cwd": "${workspaceFolder}",
+      "console": "integratedTerminal",
+      "args": [
+        "--initial-orbit",
+        "${input:compareDeparture}",
+        "--final-orbit",
+        "${input:compareArrival}"
+      ]
+    }
+  ],
+  "inputs": [
+    {
+      "id": "compareDeparture",
+      "type": "promptString",
+      "description": "Southern L1 departure orbit (1-50)",
+      "default": "12"
+    },
+    {
+      "id": "compareArrival",
+      "type": "promptString",
+      "description": "Southern L2 arrival orbit (1-50)",
+      "default": "24"
+    }
+  ]
+}

@@ -1,0 +1,12 @@
+__pycache__/
+*.py[cod]
+.venv/
+.vscode/*
+!.vscode/launch.json
+data/orbit_sources/
+results/local/
+*.exe
+results/orbit_pair_runs/
+results/model_validation/orbit_pair_runs/
+results/model_validation/individual_draws/
+results/model_validation/recomputed/
