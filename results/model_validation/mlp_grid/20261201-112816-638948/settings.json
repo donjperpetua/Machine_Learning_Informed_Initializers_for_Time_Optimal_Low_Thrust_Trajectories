@@ -1,0 +1,42 @@
+{
+  "train": 19845,
+  "validation": 4253,
+  "shooting_cases": 128,
+  "layers": [
+    [
+      64
+    ],
+    [
+      128
+    ],
+    [
+      128,
+      64
+    ],
+    [
+      128,
+      64,
+      32
+    ]
+  ],
+  "learning_rates": [
+    0.0003,
+    0.001
+  ],
+  "alphas": [
+    0.0001,
+    0.001
+  ],
+  "training_seed": 42,
+  "batch_size": 256,
+  "activation": "relu",
+  "optimizer": "adam",
+  "max_epochs": 500,
+  "shooting_max_evaluations": 10000,
+  "replay_tolerance": 1e-06,
+  "rank_by": [
+    "verified cases descending",
+    "full-validation standardized RMSE ascending",
+    "trial ID ascending"
+  ]
+}

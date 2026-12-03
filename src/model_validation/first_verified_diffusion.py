@@ -16,7 +16,7 @@ from threadpoolctl import threadpool_limits
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0,str(ROOT))
-from src.diffusion import FEATURES, draw
+from src.machine_learning.diffusion import FEATURES, draw
 from src.model_validation.compare_orbit_pair import MODELS, measure
 
 

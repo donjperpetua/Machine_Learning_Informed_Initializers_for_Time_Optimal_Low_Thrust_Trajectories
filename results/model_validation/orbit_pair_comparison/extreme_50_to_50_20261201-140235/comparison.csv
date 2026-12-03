@@ -1,0 +1,8 @@
+method,verified,pairs,attempts,wall_seconds
+Continuation,37,100,100,21.718643700005487
+Linearization,37,100,100,20.964572799857706
+MLP,23,100,100,5.683502699946985
+MLP-started continuation,33,100,100,9.022815699921921
+Adaptive diffusion,45,100,976,127.10507400007918
+Diffusion-started continuation,43,100,313,105.2991586998105
+Diffusion-started with retry,48,100,945,277.3412267998792

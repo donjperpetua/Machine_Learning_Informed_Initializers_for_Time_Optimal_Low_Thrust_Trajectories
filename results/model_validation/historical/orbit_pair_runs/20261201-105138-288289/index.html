@@ -1,0 +1,34 @@
+<!doctype html><meta charset="utf-8"><title>Orbit pair results</title>
+<style>body{font:16px system-ui;max-width:1150px;margin:2rem auto;padding:0 1rem;color:#173048}img{width:100%}td,th{padding:.4rem .6rem;text-align:right}table{border-collapse:collapse}tr{border-bottom:1px solid #ccc}a{line-height:2}</style>
+<h1>Orbit pair results</h1><p>20261201-105138-288289</p><img src="trajectories.png" alt="Predicted and verified paths">
+<h2>Shooting results</h2><table class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th>model</th>
+      <th>Arrival phase (deg)</th>
+      <th>Verified</th>
+      <th>Trial iterations</th>
+      <th>Refined TOF (TU)</th>
+      <th>Arrival miss (km)</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>MLP</td>
+      <td>0</td>
+      <td>True</td>
+      <td>78</td>
+      <td>2.35286</td>
+      <td>0.000148103</td>
+    </tr>
+    <tr>
+      <td>Diffusion</td>
+      <td>0</td>
+      <td>True</td>
+      <td>34</td>
+      <td>1.45427</td>
+      <td>6.36146e-06</td>
+    </tr>
+  </tbody>
+</table>
+<h2>Data and figures</h2><p><a href="trajectories.csv">trajectories.csv</a> &nbsp; <a href="shooting_check.csv">shooting_check.csv</a> &nbsp; <a href="features.csv">features.csv</a> &nbsp; <a href="mlp_predictions.csv">mlp_predictions.csv</a> &nbsp; <a href="diffusion_predictions.csv">diffusion_predictions.csv</a> &nbsp; <a href="diffusion_draws.csv">diffusion_draws.csv</a> &nbsp; <a href="trajectories.png">trajectories.png</a> &nbsp; <a href="orbit_pair.png">orbit_pair.png</a></p>

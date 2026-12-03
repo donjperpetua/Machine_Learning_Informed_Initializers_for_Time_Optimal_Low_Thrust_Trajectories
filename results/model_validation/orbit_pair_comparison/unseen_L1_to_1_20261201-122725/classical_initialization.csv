@@ -1,0 +1,17 @@
+seed_source,verified,attempts,initial_orbit,method
+cold,8,48,10,Continuation
+previous verified,52,52,10,Continuation
+cold,8,48,10,Linearization
+linear correction,52,52,10,Linearization
+cold,8,50,11,Continuation
+previous verified,50,50,11,Continuation
+cold,8,50,11,Linearization
+linear correction,50,50,11,Linearization
+cold,8,58,13,Continuation
+previous verified,42,42,13,Continuation
+cold,8,58,13,Linearization
+linear correction,42,42,13,Linearization
+cold,8,66,14,Continuation
+previous verified,34,34,14,Continuation
+cold,8,66,14,Linearization
+linear correction,30,34,14,Linearization

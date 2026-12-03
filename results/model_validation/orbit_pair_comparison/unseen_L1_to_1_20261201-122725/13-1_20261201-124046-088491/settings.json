@@ -1,0 +1,16 @@
+{
+  "initial_orbit": 13,
+  "final_orbit": 1,
+  "departures": 10,
+  "arrivals": 10,
+  "draws": 16,
+  "seed": 73,
+  "workers": 8,
+  "timeout_seconds": 120.0,
+  "max_evaluations": 10000,
+  "verification_tolerance": 1e-06,
+  "checkpoint_sha256": {
+    "MLP": "312f74e9643b355ab67edcb25156f2b8d8de3686a58a3a4eea294b790cd1802e",
+    "Diffusion": "1b155ba34e48fdcd635e283303d32a915735ea00df684040131bb207f88a6b5f"
+  }
+}

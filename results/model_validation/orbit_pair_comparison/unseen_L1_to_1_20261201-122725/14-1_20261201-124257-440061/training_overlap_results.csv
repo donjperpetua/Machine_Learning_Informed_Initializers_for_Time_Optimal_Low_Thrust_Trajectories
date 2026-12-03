@@ -1,0 +1,5 @@
+method,in_training,verified,phase_pairs,convergence_rate
+Continuation,False,42,100,0.42
+Diffusion,False,95,100,0.95
+Linearization,False,38,100,0.38
+MLP,False,60,100,0.6

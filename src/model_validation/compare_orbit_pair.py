@@ -20,14 +20,13 @@ from threadpoolctl import threadpool_limits
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
-sys.path.insert(0, str(ROOT / "src/orbital"))
-from cr3bp import TARGETS, X0, XF, shooting_deadline
-from generate_50phase_feature_dataset import features, orbit_options
-from src.diffusion import FEATURES, draw
+from src.dynamics.cr3bp import TARGETS, X0, XF, shooting_deadline
+from src.dynamics.generate_50phase_feature_dataset import features, orbit_options
+from src.machine_learning.diffusion import FEATURES, draw
 from src.model_validation.ml_output_validation import validate_case
-from traj_generation import predict_delta
+from src.transfers.traj_generation import predict_delta
 
-MODELS = ROOT / "results/models"
+MODELS = ROOT / "models"
 METHODS = ("Continuation", "Linearization", "MLP", "Diffusion")
 PRED = ["predicted_" + name for name in TARGETS]
 REFINED = [f"refined_costate_{i}" for i in range(1, 8)] + ["optimized_TOF"]

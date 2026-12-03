@@ -1,13 +1,18 @@
 """Refine predicted costates and flight time and independently replay successful solves."""
 
-import argparse
+import sys
 from pathlib import Path
+
+if not __package__:
+    sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+
+
+import argparse
 import numpy as np
 import pandas as pd
 import matplotlib.pyplot as plt
-import sys
-sys.path.insert(0,str(Path(__file__).resolve().parents[1]/"orbital"))
-from cr3bp import (
+from src.transfers.shooting import shoot, residual
+from src.dynamics.cr3bp import (
     PIPELINE,
     OUT,
     TARGETS,
@@ -16,8 +21,6 @@ from cr3bp import (
     LU,
     TU,
     path,
-    shoot,
-    residual,
     positive,
 )
 
@@ -32,7 +35,7 @@ def inputs(row):
     )
 
 
-from cr3bp import shooting_deadline
+from src.dynamics.cr3bp import shooting_deadline
 from time import monotonic
 
 

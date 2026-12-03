@@ -9,9 +9,9 @@ import argparse
 import tempfile
 here = Path(__file__).resolve().parent
 repo = here.parents[1]
-sys.path.insert(0,str(here.parent))
-from inspect_transfers import dynamics, INITIAL, TARGET, COSTATES, LU_KM, TU_S
-from diffusion import ensemble, FEATURES, TARGETS
+sys.path.insert(0, str(repo))
+from src.model_validation.inspect_transfers import dynamics, INITIAL, TARGET, COSTATES, LU_KM, TU_S
+from src.machine_learning.diffusion import ensemble, FEATURES, TARGETS
 import joblib
 
 parser=argparse.ArgumentParser(description="Run the matched single-shooting benchmark on Windows")
@@ -23,7 +23,7 @@ frame=raw.loc[raw.converged.eq(1)&np.isfinite(raw[FEATURES+TARGETS]).all(axis=1)
 split=pd.read_csv(repo/"data/processed/split_indices_16features_states.csv")
 ids=split.loc[split.split.eq("test"),"dataset_row_index"].to_numpy()
 test=frame.iloc[ids].reset_index(drop=True)
-models=repo/"results/models"
+models=repo/"models"
 dm=joblib.load(models/"diffusion_original/conditional_diffusion.joblib")
 mlp=joblib.load(models/"mlp_original/mlp_costates_tof_16features_states.joblib")
 with threadpool_limits(2):

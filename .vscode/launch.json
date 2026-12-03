@@ -14,6 +14,69 @@
       ]
     },
     {
+      "name": "Train diffusion (26,000)",
+      "type": "debugpy",
+      "request": "launch",
+      "python": "${workspaceFolder}/.venv/Scripts/python.exe",
+      "program": "${workspaceFolder}/src/machine_learning/diffusion.py",
+      "cwd": "${workspaceFolder}",
+      "console": "integratedTerminal",
+      "args": [
+        "train"
+      ]
+    },
+    {
+      "name": "Train diffusion (original MLP split)",
+      "type": "debugpy",
+      "request": "launch",
+      "python": "${workspaceFolder}/.venv/Scripts/python.exe",
+      "program": "${workspaceFolder}/src/machine_learning/diffusion.py",
+      "cwd": "${workspaceFolder}",
+      "console": "integratedTerminal",
+      "args": [
+        "train",
+        "--original-split"
+      ]
+    },
+    {
+      "name": "Predict transfers (26,000 model)",
+      "type": "debugpy",
+      "request": "launch",
+      "python": "${workspaceFolder}/.venv/Scripts/python.exe",
+      "program": "${workspaceFolder}/src/machine_learning/diffusion.py",
+      "cwd": "${workspaceFolder}",
+      "console": "integratedTerminal",
+      "args": [
+        "predict",
+        "data/raw/features_50phase_EML1S_12_EML2S_1_IP000.csv",
+        "--model",
+        "models/diffusion_26000/conditional_diffusion.joblib",
+        "--samples",
+        "8",
+        "--output",
+        "data/predictions/diffusion_26000_guesses.csv"
+      ]
+    },
+    {
+      "name": "Predict transfers (original split model)",
+      "type": "debugpy",
+      "request": "launch",
+      "python": "${workspaceFolder}/.venv/Scripts/python.exe",
+      "program": "${workspaceFolder}/src/machine_learning/diffusion.py",
+      "cwd": "${workspaceFolder}",
+      "console": "integratedTerminal",
+      "args": [
+        "predict",
+        "data/raw/features_50phase_EML1S_12_EML2S_1_IP000.csv",
+        "--model",
+        "models/diffusion_original/conditional_diffusion.joblib",
+        "--samples",
+        "16",
+        "--output",
+        "data/predictions/diffusion_original_guesses.csv"
+      ]
+    },
+    {
       "name": "Validate diffusion draws (32 validation transfers)",
       "type": "debugpy",
       "request": "launch",

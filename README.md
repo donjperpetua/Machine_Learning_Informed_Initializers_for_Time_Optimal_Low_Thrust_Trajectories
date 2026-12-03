@@ -1,4 +1,4 @@
-# Predicting Initial Costates and Time of Flight for Earth–Moon Transfers with MLP and Conditional Diffusion Models
+# Configurable CR3BP ML transfer-initialization pipeline
 
 
 ## Tune the MLP on validation data
@@ -38,94 +38,152 @@ Both models predict the same 50 arrival phases. By default, shooting examines th
 Open `results/model_validation/orbit_pair_runs/latest.html` anytime to see the latest completed plot and download the CSVs without rerunning the optimizer. The left panel shows raw predicted paths; the right shows trajectories passing shooting and an independent eight-component replay residual below 1e-6. Each timestamped run retains its own report, shooting metrics, individual diffusion draws, and `trajectories.csv` with model, phase, stage, normalized time, rotating-frame state, mass, and costates.
 
 
-**Donald Perpetua**
+This project trains a multi-output regression model to predict seven initial costates
+and initial time of flight, then exports predictions for indirect-optimizer checks.
 
-[Project repository on GitHub](https://github.com/donjperpetua/Predicting-Initial-Costates-and-Time-of-Flight-for-L1-L2-Halo-Orbit-Transfers-)
+## Start here in VS Code
 
-## Objective
+Open the inner folder containing `run_orbit_pair.py`, `src`, and `models`. Choose **Run and Debug → Run orbit pair (MLP + diffusion)** and press **F5**. The launch configuration uses the project's Python interpreter. The trained MLP is already supplied.
 
-Can a learned initial guess reduce the work needed to solve a low-thrust orbit transfer? This project predicts seven initial costates and time of flight for Earth–Moon halo-orbit transfers under the circular restricted three-body problem (CR3BP). It evaluates predictions by running single shooting and independently propagating each successful solution.
-
-## Data and split
-
-The experiment fixes departure orbit 12 of the southern L1 halo family and varies 50 arrival orbits of the southern L2 family. The 25 departure phases and 25 arrival phases give 31,250 combinations. The source archive contains 28,351 distinct converged transfers. Both benchmark models fit the same 19,845 training rows; 4,253 rows were reserved for validation and 4,253 for testing. The split is by row. Results describe interpolation within the sampled orbit families.
-
-The 16 conditioning inputs are initial and final Jacobi constants, initial and final vertical amplitudes, and six rotating-frame state components at each endpoint. The eight outputs are the seven initial costates and normalized flight time. The example CSV also includes identifiers, target values and engine settings. Those extra columns support verification.
-
-### Included data
-
-The package includes the orbit workbooks in `data/orbits/catalogs/` and `data/orbits/full_families/`, all 24 original MAT archives in `data/transfers/phase_archives/`, and the combined training table in `data/raw/all_transfers_combined.csv`. The archive reader and orbit propagator resolve their paths from the installed project folder. To rebuild the combined CSV from the bundled archives, run `python src/orbital/data_combine2csv.py --output results/local/rebuilt_transfers.csv`.
-
-## Models and shooting
-
-The MLP used in the archived test benchmark has two hidden layers (128 and 64 units). The diffusion model uses a 128-by-128 denoiser conditioned on boundary features, a noisy target vector and the noise level. It operates on standardized costates and log flight time, learns to recover clean targets, and samples with 24 deterministic reverse updates from random initial noise. Input and target scalers are fitted on training rows. The validation score selects the diffusion checkpoint. Training and splitting use seed 42. The archived single-attempt test benchmark used seed 73 and averaged eight draws into one initial guess per transfer.
-
-The matched benchmark uses SciPy hybrid root finding with a 450 residual-evaluation budget. A successful solve requires a positive flight time, finite physical trajectory, solver success, and a shooting residual norm below 1e-6. A separate DOP853 propagation must also satisfy the full eight-component terminal residual below 1e-6. The first six components constrain the terminal state; the last two constrain the terminal costates.
-
-## Results
-
-| Initialization | Converged / 4,253 | Rate | Mean trial iterations on success |
-|---|---:|---:|---:|
-| MLP | 3,441 | 80.91% | 29.93 |
-| Conditional diffusion | 3,564 | 83.80% | 26.03 |
-
-Diffusion converged on 123 additional cases overall, a gain of 2.89 percentage points with one optimizer attempt per transfer. Both methods succeeded on 3,132 transfers. Diffusion alone succeeded on 432 and the MLP alone on 309. Optimizer trial iterations include rejected trial steps and exclude finite-difference Jacobian probes. The comparison concerns the original training split. The additional 26,000-row diffusion checkpoint was trained in a separate experiment.
-
-![Held-out shooting comparison](results/model_validation/benchmark/scipy_comparison.png)
-
-The two trajectory plots in results/figures come from a separate 50-candidate phase sweep, using one MLP guess or up to eight draws from the 26,000-row diffusion checkpoint. The table above uses the full original test set.
-
-## Quick start
-
-From the repository root, create a Python 3.11 environment and install the tested package versions. On Windows PowerShell:
+Or paste this one command into the VS Code PowerShell terminal from that folder:
 
 ~~~powershell
-py -3.11 -m venv .venv
-$py = '.\.venv\Scripts\python.exe'
-& $py -m pip install -r requirements.txt
-& $py run_orbit_pair.py
-& $py src/predict_transfers.py data/example_transfers.csv --output results/local/mlp_predictions.csv
-& $py src/diffusion.py predict data/example_transfers.csv --model results/models/diffusion_original/conditional_diffusion.joblib --samples 16 --seed 73 --output results/local/diffusion_draws.csv
-& $py src/model_validation/evaluate.py
+.\.venv\Scripts\python.exe .\run_orbit_pair.py
 ~~~
 
-The orbit-pair command plots the two halos, predicts 50 MLP guesses and verifies one transfer. It prints its output directory. Use `--limit 5` to verify five arrivals, or select **Run orbit pair (MLP + diffusion)** in VS Code.
+The default example plots southern L1 halo orbit 12 and southern L2 halo orbit 1. Each model predicts seven initial costates and a flight time for 50 equally spaced arrival phases, then the runner applies single shooting to one MLP guess and each individual diffusion draw for the first phase (0° departure, 0° arrival). Predictions always use the same 50-row batch. The terminal prints the exact output folder under `results/model_validation/orbit_pair_runs/`.
 
-On macOS or Linux, use python3.11 -m venv .venv and .venv/bin/python for the same Python commands. In VS Code, select this environment as the Python interpreter. The first prediction command writes 10 rows. The second writes 80 individual draws. The evaluation command regenerates the table and figure from the 8,506 archived optimizer outcomes.
+| Open this file | What to look for |
+|---|---|
+| `orbit_pair.png` | The two halo orbits, departure point, and selected arrival targets in the rotating frame. |
+| `features.csv` | Boundary states, orbit parameters, and phase metadata passed to prediction. |
+| `mlp_predictions.csv` | `predicted_costate_1` through `predicted_costate_7` and `predicted_time_of_flight` in normalized time units. |
+| `shooting_check.csv` | One row per attempted transfer. `optimizer_converged=True` means the solver passed the shooting tolerance. `propagation_success=True` means the refined trajectory was replayed. Read `terminal_position_error_km` for the arrival miss; `error_message` records execution errors. |
 
-## Train and test
-
-From the project root, run:
+### Change the example
 
 ~~~powershell
-& $py src/train_mlp.py
-& $py src/diffusion.py train --original-split
+.\.venv\Scripts\python.exe .\run_orbit_pair.py --final-orbit 25 --initial-phase 29 --limit 5
 ~~~
 
-Training filters converged finite rows, scales inputs and targets, fits the models, and writes held-out metrics and predictions. MLP training also regenerates the saved split. Diffusion training takes the supplied split by default when --original-split is given. To repeat the separate 26,000-row experiment, run the diffusion training command without --original-split.
+This selects L2 orbit 25, departs L1 orbit 12 at 29°, and checks the first five arrival phases (0°, 7.2°, 14.4°, 21.6°, 28.8°). Use `--limit 50` to check every phase or `--help` to list options. Every run gets a new folder.
 
-To rerun the original numerical benchmark on Windows, compile its small trajectory integration helper using the .NET Framework C# compiler, then run the Python driver:
+### First-time setup
 
-~~~powershell
-& "$env:WINDIR\Microsoft.NET\Framework64\v4.0.30319\csc.exe" /nologo /optimize+ /out:src\model_validation\Integrate.exe src\model_validation\Integrate.cs
-& $py src/model_validation/paired_benchmark.py --limit 2
-& $py src/model_validation/paired_benchmark.py
-& $py src/model_validation/evaluate.py --input results/model_validation/recomputed/scipy_results.csv
-~~~
+On a new machine, create the interpreter from the project root with `py -3.11 -m venv .venv`, then run `.\.venv\Scripts\python.exe -m pip install -r requirements.txt`. The trained MLP, orbit catalogs, original transfer archives, and training CSV are included. The runner locates them relative to the project folder.
 
-The limit applies to transfers per model. The full run attempts 8,506 solves and writes results/model_validation/recomputed/scipy_results.csv. The exact solver uses a compiled helper for the residual and Python for the independent replay. Numerical library versions and platforms can affect borderline cases. A Python-only trajectory inspector is also provided, for example:
+## Source folders
 
-~~~powershell
-& $py src/inspect_transfers.py --input results/local/diffusion_draws.csv --limit 2 --samples-per-transfer 1 --out results/local/inspection
-~~~
+- `src/dynamics/` contains rotating-frame dynamics, orbit catalog access, propagation, and orbit plots.
+- `src/transfers/` contains the single-shooting solver, transfer generation, and optimizer validation.
+- `src/machine_learning/` contains dataset assembly, MLP and diffusion training, and prediction.
 
-## Repository layout
+See [the orbital workflow guide](src/README.md) for runnable examples.
 
-- **data/** — orbit catalogs, original transfer archives, training CSV, example inputs and original row split.
-- **src/** — model configuration, feature selection, filtering, training, prediction, and evaluation.
-- **src/model_validation/** — Python shooting driver and numerical integration helper.
-- **src/orbital/** — Python ports of the eight orbit-generation, MAT export, verification, and animation workflows. These workflows use the included halo-family spreadsheets and MAT archives. Run each script with --help to select the corresponding inputs.
-- **results/** — trained checkpoints, per-target metrics, paired solver outcomes, and figures. New quick-start outputs go into results/local/.
+## 1. Setup
+
+```bash
+python -m venv .venv
+# Windows:
+.venv\Scripts\activate
+pip install -r requirements.txt
+```
+
+Put the source dataset at `data/raw/all_transfers_combined.csv`, or change `DATA_PATH`
+in `config.py`.
+
+## 2. Configure features
+
+Edit `config.py` only. Feature groups can be switched on/off:
+
+```python
+FEATURE_GROUPS = {
+    "phases": True,
+    "orbit_parameters": True,
+    "boundary_states": False,  # example ablation
+    "engine_parameters": True,
+}
+```
+
+Remove individual features with `EXCLUDE_FEATURES`, or edit the lists in `FEATURES`.
+For phases, choose `PHASE_ENCODING = "sin_cos"` or `"raw"`.
+The scripts derive the feature columns from the configuration and save those exact
+columns in the model artifact. Prediction uses the artifact's feature list, so it
+must match the trained model even if config.py is subsequently changed.
+
+Targets are independently configurable in `TARGET_COLUMNS`. The MATLAB verification
+bridge assumes the seven costates plus `time_of_flight`; adjust its mapping if you
+change target names or target count.
+
+## 3. Run
+
+From the project root:
+
+```bash
+python src/machine_learning/prepare_dataset.py
+python src/machine_learning/train_mlp.py
+```
+
+Training writes:
+- `models/mlp_costates_tof.joblib` â€” model, scalers, feature and target metadata
+- `models/metrics.csv` â€” validation/test MAE, RMSE and R2 by target
+- `data/predictions/test_predictions.csv` â€” held-out test predictions and transfer IDs/states
+- `data/processed/split_indices.csv` â€” reproducible train/validation/test row indices
+
+For new transfer boundary conditions, make a candidate CSV with the raw columns needed
+by the configured model (phase columns if phase encoding is active, selected orbit
+parameters, states, engine parameters), then run:
+
+```bash
+python src/machine_learning/predict_transfers.py path/to/candidate_transfers.csv
+```
+
+## 4. MATLAB optimizer interface
+
+The bridge is intentionally generic because your optimizer's function/API is specific
+to your MATLAB implementation. Create a MATLAB function named
+`run_transfer_from_ml_guess.m` on the MATLAB path:
+
+```matlab
+function result = run_transfer_from_ml_guess(costates, tof_guess)
+% costates: 7x1 initial costate guess
+% tof_guess: scalar initial time-of-flight guess
+%
+% 1) Construct the transfer boundary conditions from the current row.
+% 2) Call your indirect optimizer using costates and tof_guess.
+% 3) Return a scalar struct with fields below.
+
+result.converged = logical(...);
+result.iterations = ...;
+result.residual = ...;
+result.objective = ...;
+result.optimized_costates = ...;       % 7x1
+result.optimized_time_of_flight = ...; % scalar
+end
+```
+
+**Important:** the current Python bridge passes only costates and time of flight.
+Your optimizer also needs the transfer's initial/final states and engine settings.
+Modify the MATLAB interface (and Python call) to pass those fields or have MATLAB
+read the full prediction row. Do not run verification until that boundary-condition
+handoff is implemented correctly.
+
+Run a small smoke test first:
+
+```bash
+python src/model_validation/verify_predictions_matlab.py --limit 3 --matlab-path "C:\path\to\MATLAB"
+```
+
+## 5. Recommended experiments
+
+- A: phases + orbit parameters
+- B: phases + boundary states
+- C: phases + orbit parameters + boundary states
+- D: all groups
+
+Use the same split seed and report metrics plus optimizer convergence and iteration
+count. For a stronger generalization test, use phase/orbit-grouped holdouts rather
+than only a random row split.
 
 ### Resume interrupted diffusion validation
 

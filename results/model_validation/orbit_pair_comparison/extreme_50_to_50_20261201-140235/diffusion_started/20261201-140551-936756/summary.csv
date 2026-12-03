@@ -1,0 +1,2 @@
+initial_orbit,final_orbit,pairs,verified,attempts,wall_seconds,rescue,max_draws,seed,workers,timeout_seconds,checkpoint_sha256,cold_attempts,warm_attempts,rescue_attempts,cold_verified,warm_verified,rescue_verified
+50,50,100,43,313,105.2991586998105,False,16,73,8,120.0,1b155ba34e48fdcd635e283303d32a915735ea00df684040131bb207f88a6b5f,236,77,0,10,33,0

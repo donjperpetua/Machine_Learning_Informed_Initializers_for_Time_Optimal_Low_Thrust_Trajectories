@@ -18,10 +18,10 @@ from threadpoolctl import threadpool_limits
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
-from src.diffusion import FEATURES, TARGETS
+from src.machine_learning.diffusion import FEATURES, TARGETS
 from src.model_validation.ml_output_validation import validate_case
 
-MODEL_DIR = ROOT / "results/models"
+MODEL_DIR = ROOT / "models"
 LAYERS = ((64,), (128,), (128, 64), (128, 64, 32))
 RATES = (0.0003, 0.001)
 ALPHAS = (0.0001, 0.001)

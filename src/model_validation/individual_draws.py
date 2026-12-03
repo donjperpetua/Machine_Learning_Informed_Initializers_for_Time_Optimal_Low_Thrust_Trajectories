@@ -16,7 +16,7 @@ from threadpoolctl import threadpool_limits
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
-from src.diffusion import FEATURES, TARGETS, draw
+from src.machine_learning.diffusion import FEATURES, TARGETS, draw
 from src.model_validation.ml_output_validation import validate_case
 
 
@@ -64,7 +64,7 @@ def main():
     ids = np.sort(np.random.default_rng(args.selection_seed).choice(valid,args.cases,replace=False))
     selected = frame.iloc[ids].copy()
     selected["candidate_row_index"] = ids
-    checkpoint = ROOT/"results/models/diffusion_original/conditional_diffusion.joblib"
+    checkpoint = ROOT/"models/diffusion_original/conditional_diffusion.joblib"
     model = joblib.load(checkpoint)
     if model["features"]!=FEATURES or model["targets"]!=TARGETS:
         raise ValueError("Unexpected checkpoint schema")

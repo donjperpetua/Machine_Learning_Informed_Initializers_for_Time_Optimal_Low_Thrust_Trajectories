@@ -1,0 +1,4 @@
+initial_orbit,final_orbit,pairs,verified,attempts,wall_seconds,rescue,max_draws,seed,workers,timeout_seconds,checkpoint_sha256,cold_attempts,warm_attempts,rescue_attempts,cold_verified,warm_verified,rescue_verified
+20,30,100,96,219,50.33434360008687,True,16,73,8,120.0,1b155ba34e48fdcd635e283303d32a915735ea00df684040131bb207f88a6b5f,48,88,83,10,76,10
+25,30,100,93,265,268.43078149994835,True,16,73,8,120.0,1b155ba34e48fdcd635e283303d32a915735ea00df684040131bb207f88a6b5f,85,86,94,10,77,6
+40,30,100,93,248,480.908493099967,True,16,73,8,120.0,1b155ba34e48fdcd635e283303d32a915735ea00df684040131bb207f88a6b5f,80,87,81,10,80,3

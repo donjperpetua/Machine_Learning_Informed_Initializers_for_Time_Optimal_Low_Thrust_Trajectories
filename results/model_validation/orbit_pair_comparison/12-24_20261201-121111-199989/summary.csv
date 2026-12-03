@@ -1,0 +1,2 @@
+method,verified,pairs,convergence_rate,attempts,wall_seconds,setup_seconds,mean_phase_seconds
+Diffusion,591,625,0.9456,5000,550.6269742001314,0.08424720005132258,4.705135879836605
