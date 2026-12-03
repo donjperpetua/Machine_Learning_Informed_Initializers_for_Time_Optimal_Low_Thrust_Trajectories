@@ -128,7 +128,7 @@ python src/machine_learning/train_mlp.py
 
 Training writes:
 - `models/mlp_costates_tof.joblib`” model, scalers, feature and target metadata
-- `models/metrics.csv` â€” validation/test MAE, RMSE and R2 by target
+- `models/metrics.csv`” validation/test MAE, RMSE and R2 by target
 - `data/predictions/test_predictions.csv`” held-out test predictions and transfer IDs/states
 - `data/processed/split_indices.csv`” reproducible train/validation/test row indices
 
