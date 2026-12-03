@@ -111,9 +111,7 @@ The scripts derive the feature columns from the configuration and save those exa
 columns in the model artifact. Prediction uses the artifact's feature list, so it
 must match the trained model even if config.py is subsequently changed.
 
-Targets are independently configurable in `TARGET_COLUMNS`. The MATLAB verification
-bridge assumes the seven costates plus `time_of_flight`; adjust its mapping if you
-change target names or target count.
+Training targets are configurable in `TARGET_COLUMNS`. Verification requires predictions for all seven costates and `time_of_flight`.
 
 ## 3. Run
 
@@ -136,40 +134,27 @@ For new transfer boundary conditions, make a candidate CSV with the raw columns 
 python src/machine_learning/predict_transfers.py path/to/candidate_transfers.csv
 ```
 
-## 4. MATLAB optimizer interface
+## 4. Verify predictions in Python
 
-The bridge is intentionally generic because your optimizer's function/API is specific to your MATLAB implementation. Create a MATLAB function named
-`run_transfer_from_ml_guess.m` on the MATLAB path:
-
-```matlab
-function result = run_transfer_from_ml_guess(costates, tof_guess)
-% costates: 7x1 initial costate guess
-% tof_guess: scalar initial time-of-flight guess
-%
-% 1) Construct the transfer boundary conditions from the current row.
-% 2) Call your indirect optimizer using costates and tof_guess.
-% 3) Return a scalar struct with fields below.
-
-result.converged = logical(...);
-result.iterations = ...;
-result.residual = ...;
-result.objective = ...;
-result.optimized_costates = ...;       % 7x1
-result.optimized_time_of_flight = ...; % scalar
-end
-```
-
-**Important:** the current Python bridge passes only costates and time of flight.
-Your optimizer also needs the transfer's initial/final states and engine settings.
-Modify the MATLAB interface (and Python call) to pass those fields or have MATLAB
-read the full prediction row. Do not run verification until that boundary-condition
-handoff is implemented correctly.
-
-Run a small smoke test first:
+Run a three-row smoke test from the project root with the included SciPy shooting solver.
 
 ```bash
-python src/model_validation/verify_predictions_matlab.py --limit 3 --matlab-path "C:\path\to\MATLAB"
+python src/model_validation/ml_output_validation.py --limit 3
 ```
+
+By default the verifier reads the prediction CSV configured in `config.py`. To verify
+the candidate transfers from step 3, add `--input data/predictions/candidate_predictions.csv`.
+Omit `--limit` to check all rows.
+
+Each row needs the normalized departure and arrival states (`X0_1` through `X0_6`
+and `Xf_1` through `Xf_6`), engine settings (`c_n` and `T_n`), seven predicted
+costates (`predicted_costate_1` through `predicted_costate_7`), and
+`predicted_time_of_flight`. Keep the state and engine columns even when the model
+uses only phase or orbit features.
+
+The solver refines each guess and replays accepted solutions. Open
+`results/model_validation/ml_output_validation.csv` for convergence, trial iterations,
+refined costates, and flight time. A verified transfer has a replay residual norm below `1e-6`.
 
 ## 5. Recommended experiments
 
