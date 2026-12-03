@@ -1,5 +1,5 @@
 # Configurable CR3BP ML transfer-initialization pipeline
-
+Machine Learning pipeline developed by Donald Perpetua to predict initial costates and time of flight for indirect optimal control of time-optimal low thrust transfers for periodic orbits in the Earth-Moon system. Engine parameters are restricted to an Isp of 4170 s and a thrust-to-mass ratio of 1.667e-6 km/s^2. All units normalized in canonical CR3BP units for the Earth-Moon system. Orbital regime constrained to an L1 southern halo orbit and 50 L2 southern halo orbits. Each orbit is discretized into 25 phases, and each phase pair within each orbit pair is solved for using continuation schemes and linearization from prior solutions. Current trajectory bundle contains 28,351 converged trajectories. Each trajectory contains orbital parameters (Jacobi constant, C, and maximum out-of-plane amplitude, A_z, departure and arrival phases, departure and arrival position and velocity states, as well as the costate and time-of-flight solution from single-shooting nonlinear programming. Learned initializers include multilayer perceptron (MLP) and conditional diffusion models to predict initial guesses for the single-shooting optimization process. These were tested individually and as warm-starters and retry methods with classical continuation and linear predictor schemes. 
 
 ## Tune the MLP on validation data
 
