@@ -32,6 +32,8 @@ def draw(model, x, rng):
     for step in range(len(angles) - 1, 0, -1):
         angle, previous = angles[step], angles[step - 1]
         clean = model["net"].predict(network_inputs(x, state, angle))
+        # Recover the noise implied by the predicted clean target and reuse it at the next angle
+        # (deterministic DDIM).
         noise = (state - np.cos(angle) * clean) / np.sin(angle)
         state = np.cos(previous) * clean + np.sin(previous) * noise
     physical = model["ys"].inverse_transform(state)
@@ -77,6 +79,7 @@ def train(args):
     if targets[-1] != "time_of_flight" or np.any(y[:, -1] <= 0):
         raise ValueError("Expected positive time_of_flight as final target")
     truth = y.copy()
+    # Train on log flight time so reversing the transform yields positive durations.
     y[:, -1] = np.log(y[:, -1])
     xs = StandardScaler().fit(frame.iloc[tr][features])
     ys = StandardScaler().fit(y[tr])

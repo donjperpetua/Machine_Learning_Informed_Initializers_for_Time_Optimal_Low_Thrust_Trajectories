@@ -33,6 +33,7 @@ def chain(rows, seed, count, maximum, timeout, rescue):
                 result.update(seed_source="rescue" if warm else "cold", source_candidate_index=None)
             attempts.extend(draws)
             result = draws[-1]
+        # Across a failed phase, retain the last verified solution as the seed for the next phase.
         if result["verified"]:
             previous = np.array([result[name] for name in REFINED])
             parent = row["candidate_row_index"]

@@ -16,6 +16,7 @@ DB = PIPELINE / "data/orbits/catalogs"
 FULL_DB = PIPELINE / "data/orbits/full_families"
 ARCHIVE = PIPELINE / "data/transfers/phase_archives"
 OUT = PIPELINE / "results/orbital"
+# LU is in km and TU in seconds. Scale exhaust speed by LU/TU and acceleration by LU/TU².
 MU, LU, TU = 1.215058560962404e-2, 389703.0, 382981.0
 C = 4170 * 9.80665e-3 / (LU / TU)
 THRUST = (5e-3 / 3000) * TU / (LU / TU)
@@ -70,8 +71,10 @@ def derivatives(t, s, c=None, thrust=None):
     norm = (i * i + j * j + k * k) ** 0.5
     if m <= 0 or norm == 0:
         raise ValueError("Invalid mass or velocity costate")
+    # The thrust direction is opposite the velocity costate (i, j, k); thrust/m sets its magnitude.
     u = -thrust / (m * norm)
     A, B = A / p, B / q
+    # terms for computing jacobian for hamiltonian derivatives
     H, D, E = A + B, a * A + b * B, a * a * A + b * b * B
     return [
         vx,
@@ -135,6 +138,8 @@ def path(x, q, c, thrust, n=500, tol=1e-12):
 
 def terminal(x, q, c, thrust):
     y = integrate(np.r_[x, 1.0, q[:7]], q[-1], [q[-1]], (c, thrust), 1e-10)[-1]
+    # The last two shooting conditions fix the norm of the six orbital costates and set the terminal
+    # mass costate to zero.
     return np.r_[y[:6], np.linalg.norm(y[7:13]) - 1, y[13]]
 
 

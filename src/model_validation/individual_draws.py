@@ -104,6 +104,8 @@ def main():
                 batch = selected.copy()
                 batch["sample_id"] = sample
                 batch["seed"] = seed
+                # On resume, generate the full batch before skipping completed rows to preserve the
+                # seeded draw sequence.
                 batch[["predicted_" + name for name in TARGETS]] = draw(model, scaled, rng)
                 batch["timeout_seconds"] = args.timeout_seconds
                 pending = [row for row in batch.to_dict("records")
@@ -133,6 +135,7 @@ def main():
     per_seed=[]
     for k in budgets:
         subset=results.loc[results.sample_id<k]
+        # Each transfer counts once per seed if any draw within the budget verifies.
         first=subset.groupby(["seed","candidate_row_index"]).verified.any()
         for seed,rates in first.groupby(level="seed"):
             per_seed.append(dict(draw_budget=k,seed=seed,covered=rates.sum(),cases=len(rates),coverage=rates.mean()))

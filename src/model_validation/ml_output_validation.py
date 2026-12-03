@@ -81,6 +81,8 @@ def validate_case(row, idx, maxeval, on_replay=None, timeout_seconds=None):
         )
         r.update({f"refined_costate_{i+1}": v for i,v in enumerate(q[:7])})
         if sol.accepted:
+            # Replay at the tighter path integration tolerance before counting the refined guess as
+            # verified.
             history = path(x, q, c, t)
             endpoint = history[-1, :6] - goal
             replay = np.r_[endpoint, np.linalg.norm(history[-1, 7:13]) - 1, history[-1, 13]]

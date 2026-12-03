@@ -30,7 +30,7 @@ def main():
     if not np.isclose(fractions.sum(), 1.0) or np.any(fractions <= 0):
         raise ValueError("Train/validation/test fractions must be positive and sum to 1.")
 
-    # Store original row IDs to allow exact traceability.
+    # Split IDs refer to positions after filtering and resetting the index.
     indices = np.arange(len(df))
     train_idx, temp_idx = train_test_split(
         indices, test_size=1-config.TRAIN_FRACTION, random_state=config.RANDOM_STATE
@@ -44,6 +44,8 @@ def main():
 
     X, y = df[feature_cols], df[target_cols]
     X_scaler, y_scaler = StandardScaler(), StandardScaler()
+    # Fit both scalers on training rows only so held-out transfers cannot influence the feature or
+    # target scales.
     Xtr = X_scaler.fit_transform(X.iloc[train_idx])
     Xval = X_scaler.transform(X.iloc[val_idx])
     Xtest = X_scaler.transform(X.iloc[test_idx])
