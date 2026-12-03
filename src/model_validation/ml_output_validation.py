@@ -7,6 +7,7 @@ if not __package__:
     sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
 
+from config import PREDICTION_PATH
 import argparse
 import numpy as np
 import pandas as pd
@@ -131,7 +132,7 @@ def main():
     p.add_argument(
         "--input",
         type=Path,
-        default=PIPELINE / "data/predictions/test_predictions_16features_states.csv",
+        default=PREDICTION_PATH,
     )
     p.add_argument("--output", type=Path, default=PIPELINE / "results/model_validation/ml_output_validation.csv")
     p.add_argument("--limit", type=positive)
@@ -140,10 +141,14 @@ def main():
     df = pd.read_csv(a.input, nrows=a.limit)
     if df.empty:
         raise ValueError("No predictions")
+    required = [*X0, *XF, "c_n", "T_n", *["predicted_" + k for k in TARGETS]]
+    missing = [name for name in required if name not in df]
+    if missing:
+        p.error("Prediction CSV is missing required columns: " + ", ".join(missing))
     results = validate(df, a.output, a.max_evaluations)
     plots(results, a.output.with_suffix(".png"))
     print(
-        f"{results.optimizer_converged.sum()}/{len(df)} converged; {results.propagation_success.sum()} propagated"
+        f"{results.optimizer_converged.sum()}/{len(df)} converged; {results.verified.sum()}/{len(df)} verified by replay"
     )
 
 

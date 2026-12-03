@@ -98,10 +98,10 @@ Edit `config.py` only. Feature groups can be switched on/off:
 
 ```python
 FEATURE_GROUPS = {
-    "phases": True,
+    "phases": False,
     "orbit_parameters": True,
     "boundary_states": False,  # example ablation
-    "engine_parameters": True,
+    "engine_parameters": False,
 }
 ```
 
@@ -125,14 +125,12 @@ python src/machine_learning/train_mlp.py
 ```
 
 Training writes:
-- `models/mlp_costates_tof.joblib` â€” model, scalers, feature and target metadata
+- `models/mlp_costates_tof.joblib`” model, scalers, feature and target metadata
 - `models/metrics.csv` â€” validation/test MAE, RMSE and R2 by target
-- `data/predictions/test_predictions.csv` â€” held-out test predictions and transfer IDs/states
-- `data/processed/split_indices.csv` â€” reproducible train/validation/test row indices
+- `data/predictions/test_predictions.csv`” held-out test predictions and transfer IDs/states
+- `data/processed/split_indices.csv`” reproducible train/validation/test row indices
 
-For new transfer boundary conditions, make a candidate CSV with the raw columns needed
-by the configured model (phase columns if phase encoding is active, selected orbit
-parameters, states, engine parameters), then run:
+For new transfer boundary conditions, make a candidate CSV with the raw columns needed by the configured model (phase columns if phase encoding is active, selected orbit parameters, states, engine parameters), then run:
 
 ```bash
 python src/machine_learning/predict_transfers.py path/to/candidate_transfers.csv
@@ -140,8 +138,7 @@ python src/machine_learning/predict_transfers.py path/to/candidate_transfers.csv
 
 ## 4. MATLAB optimizer interface
 
-The bridge is intentionally generic because your optimizer's function/API is specific
-to your MATLAB implementation. Create a MATLAB function named
+The bridge is intentionally generic because your optimizer's function/API is specific to your MATLAB implementation. Create a MATLAB function named
 `run_transfer_from_ml_guess.m` on the MATLAB path:
 
 ```matlab

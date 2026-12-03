@@ -95,7 +95,3 @@ PREDICTION_PATH = (
 )
 
 METRICS_PATH = MODEL_DIR / "metrics_8features.csv"
-
-# ------------------------- MATLAB verification --------------------------
-
-MATLAB_FUNCTION = "run_transfer_from_ml_guess"
